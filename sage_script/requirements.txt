@@ -1,0 +1,6 @@
+# Sage_script requirements (synced from root)
+lark>=1.1.0
+jax
+jaxlib
+flax
+orbax-checkpoint

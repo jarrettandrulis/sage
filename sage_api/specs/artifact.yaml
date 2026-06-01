@@ -1,0 +1,47 @@
+# Artifact Resource API Definitions
+
+resource: artifact
+base_path: /artifact
+methods:
+  upload:
+    path: /upload
+    http_method: POST
+    description: "Upload an artifact with optional sub-directory support."
+    inputs:
+      type: object
+      properties:
+        sub_dir:
+          type: string
+      description: "Multipart form data with 'file' and optional 'sub_dir'."
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        path:
+          type: string
+        url:
+          type: string
+
+  download:
+    path: /download/{path}
+    http_method: GET
+    description: "Download a specific artifact."
+    inputs:
+      type: object
+      properties:
+        path:
+          type: string
+    outputs:
+      type: string
+      description: "Binary content of the artifact."
+
+  list:
+    path: /list
+    http_method: GET
+    description: "List all artifacts."
+    inputs: {}
+    outputs:
+      type: array
+      items:
+        type: string

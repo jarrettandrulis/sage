@@ -1,0 +1,190 @@
+# Task Resource API Definitions
+
+resource: task
+base_path: /task
+methods:
+  next:
+    path: /next
+    http_method: GET
+    description: "Request the next available task for a specific worker."
+    inputs:
+      type: object
+      properties:
+        worker_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        task_id:
+          type: string
+        project_name:
+          type: string
+        command:
+          type: string
+
+  status:
+    path: /{task_id}/status
+    http_method: POST
+    description: "Update the status of a specific task."
+    inputs:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: ["CREATED", "WAITING", "STARTED", "RUNNING", "SUSPENDED", "COMPLETED", "FAILED", "CANCELLED"]
+        heartbeat:
+          type: boolean
+        exit_code:
+          type: integer
+        progress:
+          type: number
+        progress_message:
+          type: string
+        failure_reason:
+          type: string
+        completion_status:
+          type: string
+        ready:
+          type: boolean
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  progress:
+    path: /{task_id}/progress
+    http_method: POST
+    description: "Report real-time progress for a task."
+    inputs:
+      type: object
+      properties:
+        progress_pct:
+          type: number
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  submit:
+    path: /submit
+    http_method: POST
+    description: "Submit a new job consisting of one or more tasks."
+    inputs:
+      type: object
+      properties:
+        job_name:
+          type: string
+        project_name:
+          type: string
+        package_location:
+          type: string
+        version_hash:
+          type: string
+        assigned_node_id:
+          type: string
+        required_cpu_cores:
+          type: integer
+        required_ram_gb:
+          type: number
+        required_gpu_type:
+          type: string
+        required_cuda_version:
+          type: string
+        required_rocm_version:
+          type: string
+        required_vram_gb:
+          type: number
+        affinity:
+          type: object
+        volumes:
+          type: array
+        artifacts:
+          type: array
+        ports:
+          type: array
+        env:
+          type: object
+        timeout_minutes:
+          type: integer
+        execution_mode:
+          type: string
+        image:
+          type: string
+        restart_policy:
+          type: string
+        health_check:
+          type: object
+        health_endpoint:
+          type: string
+        master:
+          type: boolean
+        count:
+          type: integer
+        depends_on:
+          type: array
+        max_parallel_tasks:
+          type: integer
+        tasks:
+          type: array
+          items:
+            type: object
+    outputs:
+      type: object
+      properties:
+        task_ids:
+          type: array
+          items:
+            type: string
+
+  metadata:
+    path: /jobs/{project_name}/metadata
+    http_method: GET
+    description: "Get metadata for a specific project via the /task alias."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+    outputs:
+      type: object
+      properties:
+        latest_hash:
+          type: string
+        package_url:
+          type: string
+
+  list:
+    path: /tasks
+    http_method: GET
+    description: "List tasks with optional filters."
+    inputs:
+      type: object
+      properties:
+        limit:
+          type: integer
+        project_name:
+          type: string
+        status:
+          type: string
+    outputs:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+
+  topology:
+    path: /topology
+    http_method: GET
+    description: "Get task dependency graph and worker assignments."
+    inputs: {}
+    outputs:
+      type: object
+      properties:
+        nodes:
+          type: array
+        links:
+          type: array

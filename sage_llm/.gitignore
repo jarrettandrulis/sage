@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Sage build artifacts and per-cluster state
+sage-tasks/*/dist/
+sage-tasks/*/.sage/
+
+# Local env / secrets
+.env
+.env.*
+
+# Editor/OS
+.DS_Store
+.vscode/
+.idea/
+*.swp

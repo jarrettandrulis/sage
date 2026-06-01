@@ -1,0 +1,38 @@
+{
+  "name": "all-minilm-l6-v2-llamacpp",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 4,
+    "ram_gb": 16.0,
+    "gpu_type": "NVIDIA",
+    "gpu_vram_gb": 4
+  },
+  "env": {
+    "GGUF_REPO": "second-state/All-MiniLM-L6-v2-Embedding-GGUF",
+    "QUANT": "Q8_0",
+    "MODEL_ID": "all-MiniLM-L6-v2",
+    "PORT": "8080",
+    "N_CTX": "8192",
+    "N_GPU_LAYERS": "-1",
+    "CACHE_RAM_MIB": "4096",
+    "PARALLEL": "1",
+    "LLAMA_FLAGS": "--embedding --pooling mean"
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/health",
+  "max_retries": 3,
+  "priority": 10
+}

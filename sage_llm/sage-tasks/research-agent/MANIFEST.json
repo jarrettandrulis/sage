@@ -1,0 +1,29 @@
+{
+  "name": "research-agent",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 2,
+    "ram_gb": 5.0
+  },
+  "env": {
+    "PORT": "8899",
+    "SEARXNG_URL": ""
+  },
+  "ports": [
+    {
+      "host": 8899,
+      "container": 8899,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/health",
+  "max_retries": 3,
+  "priority": 5
+}

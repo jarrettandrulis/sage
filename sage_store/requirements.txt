@@ -1,0 +1,8 @@
+# Sage_store requirements (synced from root)
+aiohttp==3.13.3
+aiofiles==24.1.0
+azure-storage-blob>=12.19.0
+pydantic==2.10.6
+PyYAML>=6.0.0
+python-dateutil==2.9.0.post0
+zeroconf==0.148.0

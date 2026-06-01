@@ -1,0 +1,37 @@
+{
+  "name": "gemma-4-27b-llamacpp",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 4,
+    "ram_gb": 8.0,
+    "gpu_type": "AMD",
+    "gpu_vram_gb": 22,
+    "image": "llm-base:latest"
+  },
+  "env": {
+    "GGUF_REPO": "bartowski/google_gemma-4-27b-it-GGUF",
+    "QUANT": "Q5_K_M",
+    "MODEL_ID": "Gemma 4 27B",
+    "HF_TOKEN": "",
+    "PORT": "8080",
+    "N_CTX": "8192",
+    "N_GPU_LAYERS": "-1",
+    "HSA_OVERRIDE_GFX_VERSION": "11.0.0"
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "max_retries": 3,
+  "priority": 10
+}

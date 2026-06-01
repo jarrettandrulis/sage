@@ -1,0 +1,28 @@
+{
+  "name": "searxng",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "/usr/local/searxng/dockerfiles/docker-entrypoint.sh"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 2,
+    "ram_gb": 2.0
+  },
+  "env": {
+    "SEARXNG_BASE_URL": "http://0.0.0.0:8888/",
+    "SEARXNG_PORT": "8888",
+    "PYTHONPATH": "/usr/local/searxng"
+  },
+  "ports": [
+    {
+      "host": 8888,
+      "container": 8888,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/healthz",
+  "max_retries": 3,
+  "priority": 5
+}

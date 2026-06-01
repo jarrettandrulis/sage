@@ -1,0 +1,135 @@
+# Node Resource API Definitions
+
+resource: node
+base_path: /node
+methods:
+  register:
+    path: /register
+    http_method: POST
+    description: "Initial registration of the Sagent node with the Server."
+    inputs:
+      type: object
+      required:
+        - worker_id
+        - hostname
+        - ip_address
+        - ram_gb
+        - storage_gb
+        - cpu_cores
+      properties:
+        worker_id:
+          type: string
+        hostname:
+          type: string
+        ip_address:
+          type: string
+        ram_gb:
+          type: number
+        storage_gb:
+          type: number
+        cpu_cores:
+          type: integer
+        gpu_manufacturer:
+          type: string
+        gpu_class:
+          type: string
+        vram_gb:
+          type: number
+        available_vram_gb:
+          type: number
+        cuda_version:
+          type: string
+        rocm_version:
+          type: string
+        sagent_version:
+          type: string
+        labels:
+          type: string
+        capabilities:
+          type: string
+        macos_vms:
+          type: boolean
+        cpu_speed_ghz:
+          type: number
+        gpu_speed_mhz:
+          type: number
+        memory_bandwidth_gbps:
+          type: number
+        additional_info:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        worker_id:
+          type: string
+
+  metrics:
+    path: /metrics
+    http_method: GET
+    description: "Prometheus-formatted metrics for the node."
+    inputs: {}
+    outputs:
+      type: string
+      description: "Prometheus-formatted metrics."
+
+  list:
+    path: /hosts
+    http_method: GET
+    description: "List all registered nodes."
+    inputs: {}
+    outputs:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+
+  topology:
+    path: /topology
+    http_method: GET
+    description: "Return network connectivity map of all active nodes."
+    inputs: {}
+    outputs:
+      type: object
+      properties:
+        nodes:
+          type: array
+        links:
+          type: array
+
+  metrics_history:
+    path: /{worker_id}/metrics/history
+    http_method: GET
+    description: "Return historical performance metrics for a specific node."
+    inputs:
+      type: object
+      properties:
+        worker_id:
+          type: string
+        minutes:
+          type: integer
+    outputs:
+      type: object
+      properties:
+        data:
+          type: array
+
+  deactivate:
+    path: /{worker_id}
+    http_method: DELETE
+    description: "Permanently delete a node from the database."
+    inputs:
+      type: object
+      properties:
+        worker_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string

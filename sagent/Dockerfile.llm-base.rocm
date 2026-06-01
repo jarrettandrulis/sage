@@ -1,0 +1,38 @@
+# llm-base:latest for ROCm nodes
+#
+# Pre-compiles llama-cpp-python with hipBLAS so LLM inference tasks can
+# start instantly without waiting for a ~15 min cmake build.
+#
+# Built automatically by sagent's Makefile (ensure-llm-base target) on
+# AMD nodes during install, or on-demand via scripts/deploy-llm-base.sh.
+
+FROM sage-base-gpu:latest
+
+ENV GPU_BACKEND=rocm
+ENV PYTHONUNBUFFERED=1
+ENV HSA_OVERRIDE_GFX_VERSION=11.0.0
+ENV CMAKE_ARGS="-DGGML_HIPBLAS=on -DCMAKE_C_COMPILER=/opt/rocm/llvm/bin/clang -DCMAKE_CXX_COMPILER=/opt/rocm/llvm/bin/clang++"
+ENV FORCE_CMAKE=1
+
+# Build tools for llama-cpp-python
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    git \
+    ninja-build \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ensure video/render groups exist for ROCm passthrough
+RUN groupadd -f video && groupadd -f render
+
+# Install llama-cpp-python with ROCm support + the OpenAI-compatible server
+# This is the slow step (~10-15 min) — caching it in llm-base means task
+# builds that FROM llm-base:latest are nearly instant.
+RUN pip3 install --no-cache-dir \
+    "llama-cpp-python[server]" \
+    huggingface_hub \
+    requests \
+    fastapi \
+    uvicorn
+
+WORKDIR /app

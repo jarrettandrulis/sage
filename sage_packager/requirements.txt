@@ -1,0 +1,4 @@
+# Sage_packager requirements (synced from root)
+click>=8.0.0
+shiv>=1.0.4
+tomli>=2.0.1

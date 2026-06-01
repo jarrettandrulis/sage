@@ -1,0 +1,29 @@
+# llm-base:latest for NVIDIA/CUDA nodes
+#
+# Pre-compiles llama-cpp-python with cuBLAS so LLM inference tasks can
+# start instantly without waiting for a ~15 min cmake build.
+
+FROM sage-base-gpu:latest
+
+ENV GPU_BACKEND=cuda
+ENV PYTHONUNBUFFERED=1
+ENV CMAKE_ARGS="-DGGML_CUDA=on"
+ENV FORCE_CMAKE=1
+
+# Build tools for llama-cpp-python
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    git \
+    ninja-build \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install llama-cpp-python with CUDA support + the OpenAI-compatible server
+RUN pip3 install --no-cache-dir \
+    "llama-cpp-python[server]" \
+    huggingface_hub \
+    requests \
+    fastapi \
+    uvicorn
+
+WORKDIR /app

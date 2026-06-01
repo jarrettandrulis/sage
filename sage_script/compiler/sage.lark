@@ -1,0 +1,53 @@
+// Sage_Script Grammar
+
+start: (import_stmt | plugin_stmt | data_block | python_block)* (model_block train_block | task_block*)
+
+// Directives
+import_stmt: "import" STRING -> import_lib
+plugin_stmt: "plugin" STRING -> load_plugin
+
+python_block: "python" "{" [PYTHON_CODE] "}"
+PYTHON_CODE.2: /(.|\n)+?(?=\}\s*(task|data|python|model|train|import|plugin|\Z))/
+
+
+// Data Definition (Inputs/Outputs)
+data_block: "data" "{" [inputs_block] [outputs_block] "}"
+inputs_block: "inputs" "{" data_entry* "}"
+outputs_block: "outputs" "{" data_entry* "}"
+data_entry: "{" data_item ("," data_item)* "}"
+data_item: CNAME ":" value
+
+// Task Definition
+task_block: "task" CNAME "{" [depends_on_stmt] [data_block] python_block* model_block train_block "}"
+depends_on_stmt: "depends_on" ":" list
+
+// Model Definition
+model_block: "model" CNAME "{" input_layer layer_list "}"
+input_layer: "input" "(" shape_list ")"
+layer_list: layer*
+layer: CNAME "(" [arg_list] ")"
+
+// Training Configuration
+train_block: "train" "{" train_config* "}"
+train_config: CNAME ":" value
+
+// Common Primitives
+shape_list: INT ("," INT)*
+arg_list: arg ("," arg)*
+arg: CNAME "=" value | value
+value: STRING | INT | FLOAT | BOOLEAN | list | object_init
+
+object_instantiation: CNAME "(" [arg_list] ")"
+object_init: CNAME "(" [arg_list] ")"
+
+list: "[" [value ("," value)*] "]"
+
+// Terminals
+STRING: /"[^"]*"/
+INT: /[0-9]+/
+FLOAT: /[0-9]+\.[0-9]+/
+BOOLEAN: "true" | "false"
+
+%import common.CNAME
+%import common.WS
+%ignore WS

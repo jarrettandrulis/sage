@@ -1,0 +1,85 @@
+# Sage infrastructure deployment manifest (template).
+#
+# Copy this file to deployments/<hostname>.yaml and edit it for your node.
+# sagent reads /etc/sage/deployments.yaml on startup BEFORE registering with
+# the server, then brings up postgres, sage-server, and sage-store in order.
+#
+# Install with:
+#   make deploy-infra HOST=<hostname> USER=<ssh-user> DEPLOYMENT=deployments/<host>.yaml
+#
+# Replace SET_ME placeholders before deploying. DATABASE_URL should be a full
+# PostgreSQL URL using the generated POSTGRES_PASSWORD.
+
+deployments:
+  - name: postgres
+    image: docker.io/library/postgres:16-alpine
+    restart: always
+    env:
+      POSTGRES_USER: sage
+      POSTGRES_PASSWORD: SET_ME           # generate with: openssl rand -hex 24  # pragma: allowlist secret
+      POSTGRES_DB: sage
+    volumes:
+      - /var/lib/sage/postgres:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    memory_limit: 512m
+    health_check:
+      command: pg_isready -U sage -d sage
+      interval: 10
+      timeout: 5
+
+  - name: sage-server
+    image: sage_server:latest
+    restart: always
+    depends_on:
+      - postgres
+    env:
+      DATABASE_URL: SET_ME_DATABASE_URL
+      ADVERTISE_IP: SET_ME                # LAN IP this node should advertise
+    ports:
+      - "54321:54321"
+    volumes:
+      - /var/log/sage:/data/logs
+      - /var/lib/sage/packages:/app/packages
+    memory_limit: 512m
+    command:
+      - python3
+      - "-m"
+      - sage_server.main
+      - "--database-url"
+      - "SET_ME_DATABASE_URL"
+      - "--log-file"
+      - "/data/logs/server.log"
+    health_check:
+      http: http://localhost:54321/health
+      interval: 30
+      timeout: 10
+
+  - name: sage-store
+    image: sage_store:latest
+    restart: always
+    env:
+      ADVERTISE_IP: SET_ME                # same LAN IP as sage-server
+      TMPDIR: "/app/artifacts/.tmp"
+    ports:
+      - "54322:54322"
+    volumes:
+      - /var/lib/sage/artifacts:/app/artifacts
+      - /var/log/sage:/app/logs
+    memory_limit: 1g
+    command:
+      - python3
+      - "-m"
+      - sage_store.main
+      - "--port"
+      - "54322"
+      - "--storage"
+      - "/app/artifacts"
+      - "--log-file"
+      - "/app/logs/store.log"
+      - "--retention-days"
+      - "30"
+    health_check:
+      http: http://localhost:54322/health
+      interval: 30
+      timeout: 10

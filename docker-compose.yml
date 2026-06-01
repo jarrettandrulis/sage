@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  sage_server:
+    build:
+      context: .
+      dockerfile: sage_server/Dockerfile
+    image: sage_server:latest
+    ports:
+      - "54321:54321"
+    environment:
+      - ADVERTISE_IP=${ADVERTISE_IP}
+      - DATABASE_URL=${DATABASE_URL:-postgresql://sage:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in your .env}@postgres:5432/sage}
+    volumes:
+      - ${DATA_HOME:-./data}/logs:/data/logs
+      - ./sage_api:/app/sage_api
+      - ./sage_server/packages:/app/packages
+    command: [ "python3", "-m", "sage_server.main", "--database-url", "${DATABASE_URL:-postgresql://sage:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in your .env}@postgres:5432/sage}", "--log-file", "/data/logs/server.log", "--log-level", "DEBUG" ]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: [ "CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:54321/health', timeout=5).read()\"" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - sage_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  sage_store:
+    build:
+      context: .
+      dockerfile: sage_store/Dockerfile
+    image: sage_store:latest
+    ports:
+      - "54322:54322"
+    environment:
+      - ADVERTISE_IP=${ADVERTISE_IP}
+    volumes:
+      - ${DATA_HOME:-./data}/artifacts:/app/artifacts
+      - ${DATA_HOME:-./data}/logs:/app/logs
+      - ./sage_api:/app/sage_api
+    command: [ "python3", "-m", "sage_store.main", "--port", "54322", "--storage", "/app/artifacts", "--log-file", "/app/logs/store.log", "--retention-days", "30" ]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    healthcheck:
+      test: [ "CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:54322/health', timeout=5).read()\"" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - sage_net
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=sage
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in your .env}
+      - POSTGRES_DB=sage
+    volumes:
+      - ${DATA_HOME:-./data}/postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U sage -d sage" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - sage_net
+
+volumes:
+  sage_data:
+  sage_artifacts:
+
+
+networks:
+  sage_net:
+    driver: bridge

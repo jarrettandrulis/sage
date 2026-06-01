@@ -1,0 +1,32 @@
+# Log Resource API Definitions
+
+resource: log
+base_path: /log
+methods:
+  append:
+    path: /{task_id}/append
+    http_method: POST
+    description: "Append logs to a specific task."
+    inputs:
+      type: object
+      properties:
+        log_line:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  get:
+    path: /{task_id}
+    http_method: GET
+    description: "Retrieve full logs for a task."
+    inputs:
+      type: object
+      properties:
+        task_id:
+          type: string
+    outputs:
+      type: string
+      description: "The full logs content."

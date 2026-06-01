@@ -1,0 +1,6 @@
+#!/bin/bash
+# Local wrapper for Sage CLI development
+# Get the directory where this script is located
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+export PYTHONPATH="$PYTHONPATH:$DIR:$DIR/../sage_script"
+python3 -m sage_cli.main "$@"

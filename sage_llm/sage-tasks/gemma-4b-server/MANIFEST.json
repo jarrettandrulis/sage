@@ -1,0 +1,32 @@
+{
+  "name": "qwen-7b-server",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 4,
+    "ram_gb": 16.0,
+    "gpu_type": "NVIDIA",
+    "gpu_vram_gb": 8
+  },
+  "env": {
+    "MODEL_ID": "google/gemma-3-4b-it",
+    "HF_TOKEN": "",
+    "PORT": "8080",
+    "CUDA_LAUNCH_BLOCKING": "1"
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "max_retries": 3,
+  "priority": 10
+}

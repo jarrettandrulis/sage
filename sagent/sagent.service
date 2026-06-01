@@ -1,0 +1,34 @@
+[Unit]
+Description=Sagent - Sage Server Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/sagent
+Environment="PYTHONPATH=/opt/sagent"
+EnvironmentFile=-/etc/sage/sagent.env
+ExecStart=/usr/bin/python3 -m sagent.main
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sagent
+
+# Only kill the main sagent process on stop/restart.
+# Task runner subprocesses and deployment containers must survive.
+KillMode=process
+# Don't send SIGKILL after timeout — let processes clean up
+SendSIGKILL=no
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Environment
+Environment="PYTHONUNBUFFERED=1"
+
+[Install]
+WantedBy=multi-user.target

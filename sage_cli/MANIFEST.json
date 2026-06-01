@@ -1,0 +1,9 @@
+{
+    "name": "sage_cli",
+    "version": "1.0.2",
+    "type": "CLI",
+    "template": "generic",
+    "entrypoint": [
+        "sage"
+    ]
+}

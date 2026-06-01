@@ -1,0 +1,54 @@
+# Message Resource API Definitions
+# Inter-task messaging within a project.
+
+resource: message
+base_path: /message
+methods:
+  publish:
+    path: /{project_name}/{channel}
+    http_method: POST
+    description: "Publish a message to a project channel."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+        channel:
+          type: string
+        payload:
+          type: object
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  subscribe:
+    path: /{project_name}/{channel}
+    http_method: GET
+    description: "Receive messages from a project channel (long-polling)."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+        channel:
+          type: string
+        last_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              sender_task_id:
+                type: string
+              payload:
+                type: object
+              timestamp:
+                type: string

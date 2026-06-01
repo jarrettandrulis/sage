@@ -1,0 +1,54 @@
+# SearXNG config for the Sage cluster research backend.
+# Inherits defaults from the installed searxng package, overrides key fields.
+use_default_settings: true
+
+general:
+  instance_name: "Sage SearXNG"
+  privacypolicy_url: false
+  donation_url: false
+  contact_url: false
+  enable_metrics: false
+
+server:
+  secret_key: "__SAGE_SEARXNG_SECRET__"  # pragma: allowlist secret
+  # Internal network only; allow concurrent research-agent queries without throttling.
+  limiter: false
+  public_instance: false
+  # Allow JSON API calls
+  http_protocol_version: "1.0"
+
+ui:
+  static_use_hash: true
+
+search:
+  # CRITICAL: enables /search?format=json for the research agent
+  formats:
+    - html
+    - json
+  autocomplete: "google"
+  default_lang: "en"
+  safe_search: 0
+
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 10.0
+  useragent_suffix: "sage-research"
+
+# Engine selection — a lean set that gives diverse results
+engines:
+  - name: duckduckgo
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: google
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: wikidata
+    disabled: false
+  - name: github
+    disabled: false
+  - name: stackoverflow
+    disabled: false
+  - name: arxiv
+    disabled: false

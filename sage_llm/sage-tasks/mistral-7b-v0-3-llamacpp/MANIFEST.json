@@ -1,0 +1,39 @@
+{
+  "name": "mistral-7b-v0-3-llamacpp",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 4,
+    "ram_gb": 16.0,
+    "gpu_type": "NVIDIA",
+    "gpu_vram_gb": 7
+  },
+  "env": {
+    "GGUF_REPO": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+    "QUANT": "Q5_K_M",
+    "MODEL_ID": "Mistral 7B v0.3",
+    "HF_TOKEN": "",
+    "PORT": "8080",
+    "N_CTX": "8192",
+    "N_GPU_LAYERS": "-1",
+    "CACHE_RAM_MIB": "4096",
+    "PARALLEL": "1",
+    "LLAMA_FLAGS": ""
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/health",
+  "max_retries": 3,
+  "priority": 10
+}

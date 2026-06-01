@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+import os
+import sys
+from pathlib import Path
+
+# Add the sage_cli and sage_script package directories to the python path
+# This allows running the CLI from the source tree without installation
+root_dir = Path(__file__).resolve().parent.parent
+sage_cli_outer = root_dir / "sage_cli"
+sage_script_dir = root_dir / "sage_script"
+
+if sage_cli_outer.exists():
+    sys.path.insert(0, str(sage_cli_outer))
+if sage_script_dir.exists():
+    sys.path.insert(0, str(sage_script_dir))
+
+try:
+    from sage_cli.main import cli
+except ImportError as e:
+    print(f"Error: Could not import sage_cli. Ensure you are running from the project root. {e}")
+    sys.exit(1)
+
+if __name__ == "__main__":
+    cli()

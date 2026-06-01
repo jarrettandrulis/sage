@@ -1,0 +1,64 @@
+# State Resource API Definitions
+# Shared key-value storage for project tasks.
+
+resource: state
+base_path: /state
+methods:
+  set:
+    path: /{project_name}/{key}
+    http_method: POST
+    description: "Set a project-scoped key-value pair."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+        key:
+          type: string
+        value:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  get:
+    path: /{project_name}/{key}
+    http_method: GET
+    description: "Get a project-scoped value."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+        key:
+          type: string
+    outputs:
+      type: object
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+        updated_at:
+          type: string
+
+  list:
+    path: /{project_name}
+    http_method: GET
+    description: "List all keys for a project."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+    outputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+        state:
+          type: object
+          additionalProperties:
+            type: string

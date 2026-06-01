@@ -1,0 +1,29 @@
+{
+    "name": "sage_store",
+    "version": "1.0.2",
+    "type": "APP",
+    "template": "api",
+    "ports": [
+        {
+            "port": 54322,
+            "protocol": "http"
+        }
+    ],
+    "resources": {
+        "cpu_cores": 2,
+        "ram_gb": 4.0
+    },
+    "env": {
+        "LOG_LEVEL": "INFO"
+    },
+    "entrypoint": [
+        "python3",
+        "-m",
+        "uvicorn",
+        "sage_store.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "54322"
+    ]
+}

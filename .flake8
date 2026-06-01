@@ -1,0 +1,4 @@
+[flake8]
+ignore = E501, W503, E722, F541, E203, E402, F401, E741
+exclude = .git, __pycache__, build, dist, .venv, venv, .pytest_cache, tests, node_modules
+max-line-length = 88

@@ -1,0 +1,39 @@
+# Base Schema for Sage API Definitions
+
+type: object
+properties:
+  resource:
+    type: string
+    description: "The name of the resource (e.g., node, task)."
+  base_path:
+    type: string
+    description: "The base URI path for this resource (e.g., /node)."
+  methods:
+    type: object
+    description: "Dictionary of methods available for this resource."
+    additionalProperties:
+      type: object
+      properties:
+        path:
+          type: string
+          description: "The method-specific path relative to base_path."
+        http_method:
+          type: string
+          enum: [GET, POST, PUT, DELETE, PATCH]
+        description:
+          type: string
+        inputs:
+          type: object
+          description: "Expected input schema."
+        outputs:
+          type: object
+          description: "Expected output schema."
+      required:
+        - path
+        - http_method
+        - inputs
+        - outputs
+required:
+  - resource
+  - base_path
+  - methods

@@ -1,0 +1,120 @@
+# Schedule Resource API Definitions
+
+resource: schedule
+base_path: /schedules
+methods:
+  create:
+    path: ""
+    http_method: POST
+    description: "Create a new scheduled task."
+    inputs:
+      type: object
+      properties:
+        name:
+          type: string
+        project_name:
+          type: string
+        cron_expression:
+          type: string
+        job_template:
+          type: object
+        max_runs:
+          type: integer
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        schedule_id:
+          type: string
+
+  list:
+    path: ""
+    http_method: GET
+    description: "List all schedules."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+        active_only:
+          type: boolean
+    outputs:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+
+  get:
+    path: /{schedule_id}
+    http_method: GET
+    description: "Get a specific schedule."
+    inputs:
+      type: object
+      properties:
+        schedule_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        data:
+          type: object
+
+  update:
+    path: /{schedule_id}
+    http_method: PUT
+    description: "Update a schedule."
+    inputs:
+      type: object
+      properties:
+        schedule_id:
+          type: string
+        cron_expression:
+          type: string
+        is_active:
+          type: boolean
+        job_template:
+          type: object
+        max_runs:
+          type: integer
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  delete:
+    path: /{schedule_id}
+    http_method: DELETE
+    description: "Delete a schedule."
+    inputs:
+      type: object
+      properties:
+        schedule_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  trigger:
+    path: /{schedule_id}/trigger
+    http_method: POST
+    description: "Manually trigger a schedule immediately."
+    inputs:
+      type: object
+      properties:
+        schedule_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        task_ids:
+          type: array
+          items:
+            type: string

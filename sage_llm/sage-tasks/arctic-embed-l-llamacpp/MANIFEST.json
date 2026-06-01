@@ -1,0 +1,39 @@
+{
+  "name": "arctic-embed-l-llamacpp",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 2,
+    "ram_gb": 4.0,
+    "gpu_type": "NVIDIA",
+    "gpu_vram_gb": 3
+  },
+  "env": {
+    "GGUF_REPO": "ChristianAzinn/snowflake-arctic-embed-l-gguf",
+    "QUANT": "f16",
+    "MODEL_ID": "Snowflake Arctic Embed L",
+    "HF_TOKEN": "",
+    "PORT": "8080",
+    "N_CTX": "512",
+    "N_GPU_LAYERS": "-1",
+    "CACHE_RAM_MIB": "512",
+    "PARALLEL": "8",
+    "LLAMA_FLAGS": "--embedding --pooling cls"
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/health",
+  "max_retries": 3,
+  "priority": 10
+}

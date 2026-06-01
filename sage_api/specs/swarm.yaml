@@ -1,0 +1,83 @@
+# Swarm Resource API Definitions
+# Tracks which agents have which pieces of an artifact.
+
+resource: swarm
+base_path: /swarm
+methods:
+  announce:
+    path: /announce
+    http_method: POST
+    description: "Announce that an agent has a specific chunk of an artifact."
+    inputs:
+      type: object
+      properties:
+        artifact_id:
+          type: string
+        worker_id:
+          type: string
+        piece_index:
+          type: integer
+        ip_address:
+          type: string
+        port:
+          type: integer
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  bitfield:
+    path: /bitfield
+    http_method: POST
+    description: "Announce multiple pieces owned by an agent."
+    inputs:
+      type: object
+      properties:
+        artifact_id:
+          type: string
+        worker_id:
+          type: string
+        pieces:
+          type: array
+          items:
+            type: integer
+        ip_address:
+          type: string
+        port:
+          type: integer
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+
+  peers:
+    path: /{artifact_id}/peers
+    http_method: GET
+    description: "Get a list of peers that have pieces of an artifact."
+    inputs:
+      type: object
+      properties:
+        artifact_id:
+          type: string
+    outputs:
+      type: object
+      properties:
+        artifact_id:
+          type: string
+        peers:
+          type: array
+          items:
+            type: object
+            properties:
+              worker_id:
+                type: string
+              ip_address:
+                type: string
+              port:
+                type: integer
+              pieces:
+                type: array
+                items:
+                  type: integer

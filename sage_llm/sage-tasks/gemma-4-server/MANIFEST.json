@@ -1,0 +1,32 @@
+{
+  "name": "gemma-4-server",
+  "version": "0.2.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 8,
+    "ram_gb": 64.0,
+    "gpu_type": "AMD",
+    "gpu_vram_gb": 48
+  },
+  "env": {
+    "HSA_OVERRIDE_GFX_VERSION": "11.0.0",
+    "MODEL_ID": "google/gemma-4-26B-A4B-it",
+    "HF_TOKEN": "",
+    "PORT": "8080"
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "max_retries": 3,
+  "priority": 10
+}

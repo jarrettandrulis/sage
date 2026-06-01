@@ -1,0 +1,26 @@
+[run]
+branch = True
+source =
+    sage_server
+    sage_store
+    sage_cli
+    sagent
+    sage_api
+    sage_script
+omit =
+    */tests/*
+    */setup.py
+    sage_api/generated_clients.py
+    sage_api/doc_generator.py
+    */__init__.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    if self.debug:
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    if TYPE_CHECKING:
+    pass
+    @abstractmethod

@@ -1,0 +1,70 @@
+# Job Resource API Definitions
+
+resource: job
+base_path: /jobs
+methods:
+  metadata:
+    path: /{project_name}/metadata
+    http_method: GET
+    description: "Get metadata for a specific project."
+    inputs:
+      type: object
+      properties:
+        project_name:
+          type: string
+    outputs:
+      type: object
+      properties:
+        latest_hash:
+          type: string
+        package_url:
+          type: string
+        version:
+          type: integer
+
+  update_metadata:
+    path: /{project_name}/metadata
+    http_method: POST
+    description: "Update the latest package metadata for a project."
+    inputs:
+      type: object
+      properties:
+        latest_hash:
+          type: string
+        version_hash:
+          type: string
+        package_url:
+          type: string
+        package_location:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        data:
+          type: object
+
+  upload:
+    path: /upload
+    http_method: POST
+    description: "Upload a package directly to the server-hosted job store."
+    inputs:
+      type: object
+      description: "Multipart form data with project_name, version_hash, and package/file."
+      properties:
+        project_name:
+          type: string
+        version_hash:
+          type: string
+        package:
+          type: string
+    outputs:
+      type: object
+      properties:
+        status:
+          type: string
+        package_url:
+          type: string
+        latest_hash:
+          type: string

@@ -1,0 +1,40 @@
+{
+  "name": "gemma-4-26b-moe-llamacpp",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 4,
+    "ram_gb": 38.0,
+    "gpu_type": "AMD",
+    "gpu_vram_gb": 22
+  },
+  "env": {
+    "GGUF_REPO": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "QUANT": "Q5_K_M",
+    "MODEL_ID": "Gemma 4 26B (MoE)",
+    "HF_TOKEN": "",
+    "PORT": "8080",
+    "N_CTX": "8192",
+    "N_GPU_LAYERS": "-1",
+    "CACHE_RAM_MIB": "9728",
+    "PARALLEL": "1",
+    "LLAMA_FLAGS": "",
+    "HSA_OVERRIDE_GFX_VERSION": "11.0.0"
+  },
+  "ports": [
+    {
+      "host": 8080,
+      "container": 8080,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/health",
+  "max_retries": 3,
+  "priority": 10
+}

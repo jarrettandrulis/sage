@@ -1,0 +1,53 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+
+# IDEs and tools
+.code/
+.DS_Store
+
+# Local reports and runtime outputs
+coverage.json
+artifacts/
+build_mac/
+build_pro/
+build_std/
+jobs/
+test_bundle/
+.sage/
+
+# Sage Server
+sage_server/sage_server.db
+sage_server/*.db
+sage_server/packages/
+*.db
+*.db.wal
+data/
+
+# Sage Store
+sage_store/artifacts
+
+# Logs
+*.log
+logs/
+
+# Protected Attributes
+protected.src
+
+# Per-host deployment manifests contain LAN IPs and DB passwords.
+# Only the template is tracked.
+deployments/*.yaml
+!deployments/example.yaml
+
+# Environment file with secrets — only the template is tracked.
+.env
+!.env.example

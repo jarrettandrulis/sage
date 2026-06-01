@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  sage_server:
+    build:
+      context: .
+      dockerfile: sage_server/Dockerfile
+    image: sage_server:integration
+    ports:
+      - "54321:54321"
+    environment:
+      - DATABASE_URL=postgresql://sage@postgres:5432/sage
+    volumes:
+      - integration_logs:/data/logs
+      - ./sage_api:/app/sage_api
+    command: [ "python3", "-m", "sage_server.main", "--database-url", "postgresql://sage@postgres:5432/sage", "--log-file", "/data/logs/server.log", "--log-level", "DEBUG" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:54321/health', timeout=5).read()\"" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sage_integration_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  sage_store:
+    build:
+      context: .
+      dockerfile: sage_store/Dockerfile
+    image: sage_store:integration
+    ports:
+      - "54322:54322"
+    volumes:
+      - integration_artifacts:/app/artifacts
+      - integration_logs:/app/logs
+      - ./sage_api:/app/sage_api
+    command: [ "python3", "-m", "sage_store.main", "--port", "54322", "--storage", "/app/artifacts", "--log-file", "/app/logs/store.log" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:54322/health', timeout=5).read()\"" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sage_integration_net
+
+  sagent:
+    build:
+      context: .
+      dockerfile: sagent/Dockerfile
+    image: sagent:integration
+    environment:
+      - SAGE_SERVER_URL=http://sage_server:54321
+      - SAGE_STORE_URL=http://sage_store:54322
+    volumes:
+      - integration_logs:/data/logs
+    command: [ "--debug" ]
+    networks:
+      - sage_integration_net
+    depends_on:
+      sage_server:
+        condition: service_healthy
+      sage_store:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=sage
+      - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_DB=sage
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U sage -d sage" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sage_integration_net
+
+volumes:
+  integration_logs:
+  integration_artifacts:
+
+networks:
+  sage_integration_net:
+    driver: bridge

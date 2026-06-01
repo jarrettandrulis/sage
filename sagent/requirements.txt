@@ -1,0 +1,11 @@
+# Sagent requirements (synced from root)
+aiofiles>=23.2.0
+aiohttp==3.13.3
+click>=8.1.0
+cryptography>=42.0
+gputil>=1.4.0
+psutil>=5.9.0
+pydantic==2.10.6
+requests>=2.31.0
+pyyaml>=6.0
+zeroconf==0.148.0

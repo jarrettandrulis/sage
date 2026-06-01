@@ -1,0 +1,39 @@
+{
+  "name": "llama-embed-nemotron-8b-llamacpp",
+  "version": "0.1.0",
+  "type": "JOB",
+  "entrypoint": [
+    "python3",
+    "-u",
+    "main.py"
+  ],
+  "count": 1,
+  "resources": {
+    "cpu_cores": 4,
+    "ram_gb": 18.0,
+    "gpu_type": "NVIDIA",
+    "gpu_vram_gb": 9
+  },
+  "env": {
+    "GGUF_REPO": "mradermacher/llama-embed-nemotron-8b-GGUF",
+    "QUANT": "Q6_K",
+    "MODEL_ID": "Llama Embed Nemotron 8B",
+    "HF_TOKEN": "",
+    "PORT": "8081",
+    "N_CTX": "8192",
+    "N_GPU_LAYERS": "-1",
+    "CACHE_RAM_MIB": "4608",
+    "PARALLEL": "1",
+    "LLAMA_FLAGS": "--embedding --pooling mean"
+  },
+  "ports": [
+    {
+      "host": 8081,
+      "container": 8081,
+      "protocol": "http"
+    }
+  ],
+  "health_endpoint": "/health",
+  "max_retries": 3,
+  "priority": 10
+}
